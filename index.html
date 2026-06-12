@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مائدة العرب</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:system-ui,-apple-system,sans-serif;
+  background:#1a0a0a;
+  color:#F5E6D3;
+  overflow-x:hidden;
+}
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#1a0a0a,#3d1f1f,#1a0a0a);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='p' width='100' height='100' patternUnits='userSpaceOnUse'%3E%3Cpath d='M50 10L60 30L80 25L65 40L75 60L55 50L50 70L45 50L25 60L35 40L20 25L40 30Z' fill='none' stroke='%23C49A6C' stroke-width='0.5' opacity='0.15'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23p)'/%3E%3C/svg%3E");
+  opacity:0.6;
+}
+.hero-content{text-align:center;z-index:2;position:relative;padding:2rem}
+.hero h1{
+  font-size:clamp(2.5rem,8vw,5rem);
+  color:#D4AF37;
+  text-shadow:0 0 30px rgba(212,175,55,.3);
+  margin-bottom:1rem;
+}
+.hero h1 span{display:block;font-size:0.5em;color:#C49A6C;margin-top:0.5rem}
+.hero p{
+  font-size:clamp(1rem,2.5vw,1.4rem);
+  max-width:700px;
+  margin:0 auto 2rem;
+  line-height:2;
+  opacity:0.9;
+}
+.scroll-hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  color:#C49A6C;font-size:0.9rem;
+}
+.scroll-hint .arrow{width:2px;height:40px;background:linear-gradient(to bottom,#D4AF37,transparent)}
+
+.section-title{text-align:center;padding:3rem 1rem 1.5rem}
+.section-title h2{
+  font-size:clamp(1.8rem,5vw,3rem);
+  color:#D4AF37;
+}
+.section-title h2::before,.section-title h2::after{
+  content:'◆';color:#C49A6C;margin:0 0.8rem;font-size:0.6em;vertical-align:middle;
+}
+
+.identity{
+  max-width:1000px;margin:0 auto;padding:0 1.5rem 3rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;
+}
+@media(max-width:768px){.identity{grid-template-columns:1fr}}
+.identity-text h3{
+  font-size:1.6rem;color:#D4AF37;margin-bottom:1rem;
+}
+.identity-text p{
+  font-size:1rem;line-height:2;opacity:0.85;margin-bottom:0.8rem;
+}
+.identity-img{
+  border-radius:16px;overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.5);
+}
+.identity-img img{width:100%;height:280px;object-fit:cover;display:block}
+
+.countries-container{max-width:1100px;margin:0 auto;padding:0 1rem 4rem}
+.country-card{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  margin-bottom:3rem;border-radius:20px;overflow:hidden;
+  background:linear-gradient(145deg,#3d1f1f,#2a1515);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(50px);
+  transition:all 0.7s ease;
+}
+.country-card.visible{opacity:1;transform:translateY(0)}
+.country-card:nth-child(even){direction:ltr}
+.country-card:nth-child(even) .country-info{direction:rtl}
+@media(max-width:768px){
+  .country-card{grid-template-columns:1fr}
+  .country-card:nth-child(even){direction:rtl}
+}
+
+.country-flag{
+  position:relative;min-height:350px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.country-flag .flag-bg{
+  position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:brightness(0.4) saturate(1.2);
+  transition:all 0.5s ease;
+}
+.country-card:hover .flag-bg{filter:brightness(0.5);transform:scale(1.05)}
+.country-flag .flag-content{
+  position:relative;z-index:2;text-align:center;padding:2rem;
+}
+.country-flag .flag-emoji{
+  font-size:4rem;display:block;margin-bottom:0.8rem;
+  animation:wave 3s ease-in-out infinite;
+}
+@keyframes wave{
+  0%,100%{transform:rotate(-5deg)}25%{transform:rotate(5deg)}50%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}
+}
+.country-flag h3{
+  font-size:clamp(1.8rem,4vw,2.5rem);
+  color:#D4AF37;
+  text-shadow:0 2px 15px rgba(0,0,0,.8);
+}
+.country-flag .ornament{
+  width:60px;height:2px;background:linear-gradient(90deg,transparent,#D4AF37,transparent);
+  margin:0.8rem auto;
+}
+
+.country-info{padding:2rem;display:flex;flex-direction:column;justify-content:center}
+.country-info h4{
+  font-size:1.4rem;color:#C49A6C;margin-bottom:0.3rem;
+}
+.country-info .dish-name{
+  font-size:1.8rem;font-weight:700;color:#D4AF37;margin-bottom:1rem;
+}
+.country-info .ingredients{
+  background:rgba(26,10,10,.6);border-radius:12px;padding:1.2rem;
+  border:1px solid rgba(196,154,108,.15);margin-bottom:1rem;
+}
+.country-info .ingredients h5{
+  color:#C49A6C;font-size:0.9rem;margin-bottom:0.5rem;
+}
+.country-info .ingredients p{
+  opacity:0.8;line-height:1.8;font-size:0.95rem;
+}
+.country-info .desc{
+  font-size:1rem;line-height:1.9;opacity:0.85;
+}
+
+.footer{
+  text-align:center;padding:3rem 2rem;
+  background:linear-gradient(to top,#1a0a0a,transparent);
+  border-top:1px solid rgba(196,154,108,.1);
+}
+.footer p{color:#C49A6C;font-size:0.9rem;opacity:0.7}
+.footer .ornament-big{font-size:2rem;color:#D4AF37;margin-bottom:0.8rem;opacity:0.5}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#1a0a0a}
+::-webkit-scrollbar-thumb{background:linear-gradient(#D4AF37,#8B1E1E);border-radius:3px}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>مائدة العرب<span>رحلة عبر نكهات الشرق الأوسط</span></h1>
+    <p>منذ آلاف السنين، تجمعت العرب حول الموائد الطويلة، تتبادل الأحاديث وتتناقل الوصفات من جيل إلى جيل. كل طبق يحكي قصة أرض، وكل نكهة تحمل عبق التاريخ.</p>
+  </div>
+  <div class="scroll-hint">
+    <span>اسحب للأسفل</span>
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<section class="section-title"><h2>هوية المطبخ العربي</h2></section>
+<section class="identity">
+  <div class="identity-text">
+    <h3>تراث يمتد عبر العصور</h3>
+    <p>المطبخ العربي ليس مجرد طعام، بل هو إرث حضاري يعكس تنوع البيئة والثقافة في الوطن العربي. من صحراء الجزيرة إلى وادي النيل، ومن بلاد الشام إلى سواحل الخليج.</p>
+    <p>البهارات الذهبية، التمر الفاخر، اللحم المشوي على الجمر، والأرز البسمتي العطري... كلها عناصر تشكل لغة طعام عربية فريدة.</p>
+  </div>
+  <div class="identity-img">
+    <img src="https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=800&q=80" alt="Arabic food" onerror="this.style.display='none'">
+  </div>
+</section>
+
+<section class="section-title"><h2>رحلة حول المائدة العربية</h2></section>
+
+<div class="countries-container">
+
+<!-- العراق -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://kimi-web-img.moonshot.cn/img/seemagetsbaked.com/8c53e5af9a9dfd3aef6e2c9b850d768f6e2ef5c6.jpg')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇮🇶</span>
+      <div class="ornament"></div>
+      <h3>العراق</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">المسكوف</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>سمك الكارب النهري الطازج، الأرز البسمتي، الطحينة، الخبز العراقي، البصل المقلي، التمر الهندي، الرمان، والبهارات العراقية الأصيلة.</p>
+    </div>
+    <p class="desc">المسكوف هو تاج المطبخ العراقي، يُحضر من سمك الكارب النهري المشوي على الحطب حتى يكتسب لوناً ذهبياً ومذاقاً دخانياً فريداً.</p>
+  </div>
+</div>
+
+<!-- السعودية -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://kimi-web-img.moonshot.cn/img/www.cheftariq.com/170afab694c05aebe7e4628d9ee1cc5cbf5beeaa.jpg')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇸🇦</span>
+      <div class="ornament"></div>
+      <h3>السعودية</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">الكبسة</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>لحم الضأن أو الدجاج، الأرز البسمتي، البصل، الطماطم، الثوم، الزبيب، اللوز، الصنوبر، البهارات السعودية، والزعفران.</p>
+    </div>
+    <p class="desc">الكبسة السعودية هي وجبة العزائم الأولى، تتميز بأرزها الذهبي المُتبل بالبهارات الخليجية واللحم الطري المطهو ببطء.</p>
+  </div>
+</div>
+
+<!-- الأردن -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://kimi-web-img.moonshot.cn/img/www.seriouseats.com/7ca860491b929829cadc1987de7721267266f425.JPG')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇯🇴</span>
+      <div class="ornament"></div>
+      <h3>الأردن</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">المنسف</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>لحم الضأن مع العظم، الجميد الكركي الأصلي، الأرز البسمتي، البصل المقلي المقرمش، الخبز الشراك، السمن البلدي، والبهارات الأردنية.</p>
+    </div>
+    <p class="desc">المنسف هو الطبق الوطني الأردني الأشهر، يُحضر بلحم الضأن المطهو بمرقة الجميد الكركي على سرير من الخبز والأرز.</p>
+  </div>
+</div>
+
+<!-- سوريا -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://kimi-web-img.moonshot.cn/img/tayybeh.com/9e789792211fb604a58385b7521da51456ee3406.jpg')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇸🇾</span>
+      <div class="ornament"></div>
+      <h3>سوريا</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">الكبة</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>البرغل الناعم، اللحم المفروم، البصل، الفستق الحلبي، السمن، البهارات السورية، النعناع، والجوز.</p>
+    </div>
+    <p class="desc">الكبة السورية تحتل مكانة خاصة في المطبخ الشامي، تُحضر من البرغل واللحم المفروم بأشكال متنوعة: مقلية، مشوية، أو مطبوخة باللبن.</p>
+  </div>
+</div>
+
+<!-- البحرين -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://kimi-web-img.moonshot.cn/img/www.shutterstock.com/5eb7edec38c0d1f61496463c1f0a3b8b507d7fef.jpg')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇧🇭</span>
+      <div class="ornament"></div>
+      <h3>البحرين</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">المشوّس</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>السمك الطازج، الأرز البسمتي، البصل، الطماطم، التمر، الدبس، البهارات الخليجية، والسمن البحري.</p>
+    </div>
+    <p class="desc">المشوّس البحريني هو طبق بحري أصيل يجمع بين السمك الطازج والأرز المُتبل بالتمور والدبس، مما يمنحه توازناً فريداً بين الحلو والمالح.</p>
+  </div>
+</div>
+
+<!-- اليمن -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://kimi-web-img.moonshot.cn/img/blog.remitly.com/9e8e5721ed721b9c39c207ccafaf29ff25c17f8e.jpg')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇾🇪</span>
+      <div class="ornament"></div>
+      <h3>اليمن</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">السلتة</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>اللحم المفروم، البيض، الخبز اليمني الملوح، الحليب، البصل، الطماطم، الزبدة، الزعتر اليمني، والبزار.</p>
+    </div>
+    <p class="desc">السلتة اليمنية هي وجبة شعبية غنية، تُحضر من اللحم المفروم المطهو بالخضار والتوابل ثم يُكسى بالبيض المخفوق في القدر الحجري الساخن.</p>
+  </div>
+</div>
+
+<!-- مصر -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://kimi-web-img.moonshot.cn/img/amiraspantry.com/8ef2125e7de15ff9df6b3140e2688e87555c2570.png')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇪🇬</span>
+      <div class="ornament"></div>
+      <h3>مصر</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">الكشري</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>المكرونة، الأرز، العدس، الحمص، البصل المقلي المقرمش، صلصة الطماطم الحارة، الثوم، والكمون.</p>
+    </div>
+    <p class="desc">الكشري المصري هو ملك الأكلات الشعبية، يجمع بين المكرونة والأرز والعدس في طبق واحد مغطى بالصلصة الحارة والبصل المقرمش.</p>
+  </div>
+</div>
+
+<!-- قطر -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://kimi-web-img.moonshot.cn/img/somethingiscooking.com/7bda0d8a98391e356ba2001e564956c157a50073.jpg')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇶🇦</span>
+      <div class="ornament"></div>
+      <h3>قطر</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">المجبوس</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>لحم الضأن أو الدجاج، الأرز البسمتي، البصل، الطماطم، الليمون الأسود، الزعفران، الهيل، القرفة، والمكسرات المحمصة.</p>
+    </div>
+    <p class="desc">المجبوس القطري هو طبق احتفالي بامتياز، يُحضر بلحم الضأن المطهو مع الأرز البسمتي المُتبل بالبهارات الخليجية والليمون الأسود.</p>
+  </div>
+</div>
+
+<!-- الإمارات -->
+<div class="country-card">
+  <div class="country-flag">
+    <div class="flag-bg" style="background-image:url('https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800&q=80')"></div>
+    <div class="flag-content">
+      <span class="flag-emoji">🇦🇪</span>
+      <div class="ornament"></div>
+      <h3>الإمارات</h3>
+    </div>
+  </div>
+  <div class="country-info">
+    <h4>أشهر الأكلات</h4>
+    <div class="dish-name">الرقاق</div>
+    <div class="ingredients">
+      <h5>◈ المكونات الرئيسية</h5>
+      <p>الدقيق، الماء، الملح، السمك الطازج، السمن البلدي، البهارات الإماراتية، الليمون، والتمور الإماراتية.</p>
+    </div>
+    <p class="desc">الرقاق الإماراتي هو خبز تقليدي رقيق يُحضر يدوياً ويُقدم مع السمك المشوي أو المرق، يعكس بساطة الحياة البدوية وغنى المطبخ الإماراتي.</p>
+  </div>
+</div>
+
+</div>
+
+<footer class="footer">
+  <div class="ornament-big">۞</div>
+  <p>مائدة العرب — حيث تجتمع النكهات ويُروى التراث</p>
+  <p style="margin-top:0.5rem;font-size:0.8rem">by: Montader w.Zamil</p>
+</footer>
+
+<script>
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting)entry.target.classList.add('visible');
+  });
+},{threshold:0.1});
+document.querySelectorAll('.country-card').forEach(card=>observer.observe(card));
+</script>
+
+</body>
+</html>
